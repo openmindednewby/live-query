@@ -1,6 +1,6 @@
 {
   "name": "@dloizides/live-query",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "React hook for live data: initial fetch, pushed updates over a SignalR WebSocket topic, polling fallback when the socket is down.",
   "keywords": [
     "react",
