@@ -82,4 +82,38 @@ describe('useLiveQuery', () => {
 
     expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it('with a poll interval of 0 and the socket down, never fetches again', async () => {
+    const transport = new FakeTransport();
+    const fetcher = vi.fn().mockResolvedValue({ total: 3 });
+    renderHook(() => useLiveQuery({ topic: 'stats', fetcher, transport, pollIntervalMs: 0 }));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS * 120); });
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('when the socket comes back after a drop, fetches one fresh snapshot', async () => {
+    const transport = new FakeTransport();
+    const fetcher = vi.fn().mockResolvedValueOnce({ total: 3 }).mockResolvedValueOnce({ total: 7 });
+    const { result } = renderHook(() => useLiveQuery({ topic: 'stats', fetcher, transport, pollIntervalMs: 0 }));
+    act(() => transport.setLive(true));
+    act(() => transport.setLive(false));
+
+    act(() => transport.setLive(true));
+
+    await waitFor(() => expect(result.current.data).toEqual({ total: 7 }));
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('on the first connect, does not fetch a second snapshot', async () => {
+    const transport = new FakeTransport();
+    const fetcher = vi.fn().mockResolvedValue({ total: 3 });
+    renderHook(() => useLiveQuery({ topic: 'stats', fetcher, transport, pollIntervalMs: 0 }));
+
+    act(() => transport.setLive(true));
+
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+  });
 });

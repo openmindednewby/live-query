@@ -20,7 +20,7 @@ export interface LiveQueryResult<T> {
   refresh: () => void;
 }
 
-/** Fetches once, then takes pushed payloads for the topic; polls while the socket is down. */
+/** Fetches once and again on each reconnect, then takes pushed payloads; polls while down unless pollIntervalMs is 0. */
 export function useLiveQuery<T>(options: UseLiveQueryOptions<T>): LiveQueryResult<T> {
   const { topic, fetcher, transport = null, pollIntervalMs = DEFAULT_POLL_MS, enabled = true } = options;
   const [data, setData] = useState<T | undefined>(undefined);
@@ -28,6 +28,8 @@ export function useLiveQuery<T>(options: UseLiveQueryOptions<T>): LiveQueryResul
   const [isLoading, setIsLoading] = useState(enabled);
   const [isLive, setIsLive] = useState(false);
   const fetcherRef = useRef(fetcher);
+  const wasLiveRef = useRef(false);
+  const hasConnectedRef = useRef(false);
   const controllerRef = useRef<AbortController | null>(null);
   fetcherRef.current = fetcher;
 
@@ -65,12 +67,17 @@ export function useLiveQuery<T>(options: UseLiveQueryOptions<T>): LiveQueryResul
         setError(undefined);
         setIsLoading(false);
       },
-      setIsLive,
+      (live) => {
+        if (live && !wasLiveRef.current && hasConnectedRef.current) refresh();
+        if (live) hasConnectedRef.current = true;
+        wasLiveRef.current = live;
+        setIsLive(live);
+      },
     );
-  }, [enabled, transport, topic]);
+  }, [enabled, transport, topic, refresh]);
 
   useEffect(() => {
-    if (!enabled || isLive) return undefined;
+    if (!enabled || isLive || pollIntervalMs <= 0) return undefined;
     const timer = setInterval(refresh, pollIntervalMs);
     return () => clearInterval(timer);
   }, [enabled, isLive, pollIntervalMs, refresh]);
