@@ -2,28 +2,51 @@
   "name": "@dloizides/live-query",
   "version": "1.0.0",
   "description": "React hook for live data: initial fetch, pushed updates over a SignalR WebSocket topic, polling fallback when the socket is down.",
-  "keywords": ["react", "hooks", "signalr", "websocket", "realtime", "live-query", "polling"],
+  "keywords": [
+    "react",
+    "hooks",
+    "signalr",
+    "websocket",
+    "realtime",
+    "live-query",
+    "polling"
+  ],
   "author": "dloizides",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/openmindednewby/live-query.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openmindednewby/live-query.git"
+  },
   "homepage": "https://github.com/openmindednewby/live-query#readme",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "require": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-      "import": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" }
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      }
     }
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=18.0.0" },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm run build && npm run test"
+    "prepublishOnly": "npm run typecheck && npm run build && npm run test",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "peerDependencies": {
     "@microsoft/signalr": ">=8.0.0",
